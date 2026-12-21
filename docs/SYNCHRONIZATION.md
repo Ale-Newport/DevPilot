@@ -1,0 +1,9 @@
+# Sincronización conservadora
+
+La identidad local es el nombre normalizado de la carpeta. Una reserva única serializa tareas del mismo nombre entre máquinas. Un repositorio con dos nombres distintos puede escapar de esa garantía. No trabajes con alias simultáneos. Antes de cambiar de entorno compara el repositorio, la rama y el hash. Una coincidencia de nombre por sí sola no acredita una copia sincronizada.
+
+Al crear un proyecto, el agente crea el directorio, inicializa Git, escribe README y exclusiones, crea un primer commit y usa gh con visibilidad explícita. Si hay una colisión o falla la red, inspecciona el directorio y `gh repo view`. Si el repositorio existe y pertenece a tu cuenta, verifica visibilidad y URL antes de añadir origin. Si la carpeta falta, usa Importar existente. Si el push falla, revisa origin, autenticación e historial y reintenta desde Git. La aplicación no borra el trabajo ni recrea el repositorio en segundo plano.
+
+Una creación o push desde cloud con repositorio homónimo programa reconcile en Mac. La orden exige que siga vigente el dispositivo. Para clonar verifica que la cuenta GitHub sea propietaria. Si la carpeta existe exige origin coincidente, árbol limpio, misma rama y fast-forward. Se vuelve a comprobar el HEAD antes del avance. Un error o divergencia se muestra en Actividad. Conserva ambas ramas y revisa en un worktree separado. No se ejecutan reset, clean ni force push.
+
+El checkpoint registra metadatos Git y estado de cambios. No copia archivos sin commit, secretos ni dependencias. El commit desde el móvil incluye archivos versionados y cambios ya preparados, sujeto al filtro de nombres. Revisa los archivos nuevos y la rama antes de publicar. El push inicial de creación solo incluye los archivos iniciales. Los cambios posteriores de un agente requieren una publicación separada. No se garantiza recuperar WIP de una máquina que se apaga. La importación al runner de un proyecto existente es explícita.
