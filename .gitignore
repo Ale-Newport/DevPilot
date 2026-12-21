@@ -1,22 +1,40 @@
+# Dependencias, compilación y pruebas
 node_modules/
+coverage/
+*.tsbuildinfo
+.build/
+DerivedData/
+*.xcarchive/
+*.xcresult/
+*.ipa
+*.dSYM/
+*.dSYM.zip
+
+# Configuración privada y datos del coordinador
 .env*
 !.env.example
 *.local
 *.sqlite*
 *.db*
 *.log
+state/
+.devpilot/
+Renovar.ics
+
+# Firma, claves y credenciales
 *.p8
 *.p12
+*.pfx
 *.key
 *.pem
+*.cer
+*.certSigningRequest
 *.mobileprovision
-*.xcarchive/
-*.xcresult/
-*.ipa
-xcuserdata/
-DerivedData/
-.build/
+*.provisionprofile
+*.keychain-db
+.netrc
+
+# Preferencias personales de macOS y Xcode
 .DS_Store
-coverage/
-state/
-*.tsbuildinfo
+xcuserdata/
+*.xcuserstate
