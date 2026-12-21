@@ -11,7 +11,7 @@ Corte de código 58b64bb. macOS, Xcode 27.3, simuladores iOS 27.2 y Node 26.13.1
 |GitHub|[Verify](https://github.com/Ale-Newport/DevPilot/actions/runs/50886254007) y [CodeQL](https://github.com/Ale-Newport/DevPilot/actions/runs/50886253915) correctos. La ejecución CI sin Codex no ejecuta el test condicional del esquema.|
 |Agente instalado|launchd, proceso sin privilegios, health v1 y socket en loopback verificados. Inventario real presente. No se publican rutas ni contenidos.|
 |Linux|Docker en Colima, construcción correcta. Se ejecutaron comprobaciones de versión de Claude Code 2.1.353, Codex 0.179.0, Git 2.39.5 y gh 2.23.0. No se probó una sesión cloud.|
-|Distribución|Archive Release, codesign y exportación IPA interna correctos. La subida falló al no existir ficha de App Store Connect.|
+|Distribución|Archive Release, codesign y exportación IPA interna correctos. La primera subida falló por falta de ficha. Tras crearla se subió la build corregida y Apple mostró el binario como validado e interno.|
 |Secretos|Se corrigió un falso positivo que unía una variable vacía con la línea siguiente de .env.example. Gitleaks pasó antes de publicar. npm audit no detectó vulnerabilidades al instalar.|
 
 ## Evidencia visual
@@ -38,7 +38,7 @@ Los números corresponden a los criterios originales. Parcial significa evidenci
 |39–40|Revocación y rechazo HTTP en integración local sin teléfono.|
 |41–43|El desarrollo usó commits y pushes reales. No se ejercitaron la revisión y publicación móvil ni la PR de otro proyecto.|
 |44–49|Sin mediciones de carga, Instruments, concurrencia prolongada ni preview. El build se ejecutó en el Mac, sin iniciarlo desde iPhone.|
-|50|Archive e IPA exportados. Pendiente aceptación en App Store Connect.|
+|50|Archive e IPA exportados. Binario validado por Apple, activación pendiente.|
 
 Objetivos de medición pendientes en dispositivo físico: primer contenido en caché en menos de un segundo, reconexión en menos de cinco segundos tras recuperar red estable y latencia de render de deltas inferior a 250 ms en red local. Medir percentiles con Instruments y 300 proyectos, 10 000 eventos y un log de varios MB. No se han medido VoiceOver, rotaciones, contraste aumentado, teclado externo, batería ni Split View.
 
@@ -49,3 +49,5 @@ CodeQL completó el análisis inicial con una alerta de llamada dinámica en wor
 Una quinta prueba de iOS, LocalPairing, pasó con `SIMULATOR_ID=<UDID> scripts/test-pairing.sh` en un simulador iPhone sin vinculación personal. Ejecuta un coordinador y Mac Agent temporales, canjea un código de alta desde SwiftUI, abre Fixture, solicita el estado de Git, borra la vinculación local y verifica en SQLite que el host mac completó la orden status. El test omite su ejecución cuando no se proporciona un coordinador temporal. Se corrigió el tipo de contenido del código tras observar la oferta de guardar contraseña y se ajustó el toque de la fila en XCUITest. El ensayo usa loopback en Debug. No cubre QR de cámara, TLS de red privada ni iPhone físico.
 
 La build interna 2612212054 se volvió a archivar, verificar con codesign y exportar tras el ajuste. El último análisis consultado no mostró alertas abiertas de código. Los workflows de los cambios posteriores al corte inicial todavía estaban en curso al redactar este apartado.
+
+Se probó el script connect-private.sh con una configuración sintética de Tailscale. Rechazó una ruta pública de Funnel y generó un QR en un estado temporal para la ruta privada. La red privada del dispositivo aún no está configurada.
