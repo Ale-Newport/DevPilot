@@ -26,6 +26,7 @@ export const job = z
       "commit",
       "push",
       "pull",
+      "reconcile",
       "branch",
       "switch",
       "pr",
@@ -65,7 +66,11 @@ export const job = z
       (j.op === "create" &&
         (!j.visibility || !/^[\w-][\w.-]*$/.test(j.project))) ||
       (["create", "prompt"].includes(j.op) && !j.text.trim()) ||
-      (j.op === "clone" && !repo.safeParse(j.arg).success) ||
+      (["clone", "reconcile"].includes(j.op) &&
+        !repo.safeParse(j.arg).success) ||
+      (j.op === "history" && !j.native) ||
+      (j.op === "reconcile" &&
+        (j.mode !== "mac" || !/^\w[\w./-]*$/.test(j.text))) ||
       (j.native &&
         (j.mode === "auto" || !["history", "prompt"].includes(j.op))) ||
       (j.source && j.op !== "prompt")

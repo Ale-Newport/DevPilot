@@ -89,3 +89,43 @@ test("installed app-server schema", { skip: !process.env.DP_CONTRACT }, () => {
       assert(set.includes(method), method);
   }
 });
+import { applyFetched } from "../services/workspace.ts";
+test("Git integration fast-forwards and refuses dirty or divergent trees", async () => {
+  const cwd = mkdtempSync(tmpdir() + "/pilot-git-");
+  const g = (...a: string[]) =>
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Pilot",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgSign=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        ...a,
+      ],
+      { cwd, encoding: "utf8" },
+    ).trim();
+  g("init", "-q", "-b", "main");
+  function commit(content: string) {
+    writeFileSync(cwd + "/file", content);
+    g("add", "--", "file");
+    g("commit", "-qm", content);
+    return g("rev-parse", "HEAD");
+  }
+  const base = commit("base");
+  g("switch", "-q", "-c", "cloud");
+  const next = commit("remote");
+  g("switch", "-q", "main");
+  writeFileSync(cwd + "/file", "dirty");
+  await assert.rejects(applyFetched(cwd, "main", base, next));
+  assert.equal(readFileSync(cwd + "/file", "utf8"), "dirty");
+  const local = commit("local");
+  await assert.rejects(applyFetched(cwd, "main", local, next));
+  assert.equal(g("rev-parse", "HEAD"), local);
+  g("switch", "-q", "-c", "clean", base);
+  await applyFetched(cwd, "clean", base, next);
+  assert.equal(g("rev-parse", "HEAD"), next);
+});

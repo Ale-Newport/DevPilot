@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
-import { hash, secret, job, type Job, type Host } from "./contracts.ts";
+import { hash, secret, job, redact, type Job, type Host } from "./contracts.ts";
 export function openDB(
   path = process.env.DP_STATE || homedir() + "/.devpilot",
 ) {
@@ -87,7 +87,7 @@ export class Queue {
     const lease = secret();
     return this.db
       .prepare(
-        "UPDATE OR IGNORE tasks SET status='checking',host=?,lease=?,updated=? WHERE id=? AND status='queued' AND EXISTS (SELECT 1 FROM devices WHERE devices.id=tasks.owner AND expires>?) AND created>?",
+        "UPDATE OR IGNORE tasks SET status='checking',host=?,lease=?,updated=? WHERE id=? AND status='queued' AND EXISTS (SELECT 1 FROM devices WHERE devices.id=tasks.owner AND expires>?) AND (created>? OR json_extract(spec,'$.op')='reconcile')",
       )
       .run(host, lease, Date.now(), id, Date.now(), Date.now() - 3600000)
       .changes
@@ -114,7 +114,7 @@ export class Queue {
   expire() {
     this.db
       .prepare(
-        "UPDATE tasks SET status='expired',updated=? WHERE status='queued' AND (created<? OR NOT EXISTS (SELECT 1 FROM devices WHERE devices.id=tasks.owner AND expires>?))",
+        "UPDATE tasks SET status='expired',updated=? WHERE status='queued' AND ((created<? AND json_extract(spec,'$.op')!='reconcile') OR NOT EXISTS (SELECT 1 FROM devices WHERE devices.id=tasks.owner AND expires>?))",
       )
       .run(Date.now(), Date.now() - 3600000, Date.now());
   }
@@ -141,7 +141,7 @@ export class Queue {
         model: j.model,
         op: j.op,
         mode: j.mode,
-        text: j.text.slice(0, 200),
+        text: redact(j.text).slice(0, 200),
       };
     });
     return { tasks, events, more: events.length === 100 };

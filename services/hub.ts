@@ -120,11 +120,13 @@ const server = createServer(async (req, res) => {
     switch (route) {
       case "/v1/jobs": {
         const j = job.parse(data);
+        if (j.op === "reconcile") throw Error();
         if (
           j.source &&
-          !db
-            .prepare("SELECT 1 FROM tasks WHERE id=? AND project=?")
-            .get(j.source, j.project)
+          (j.text.length > 78000 ||
+            !db
+              .prepare("SELECT 1 FROM tasks WHERE id=? AND project=?")
+              .get(j.source, j.project))
         )
           throw Error();
         q.enqueue(j, owner);
@@ -257,11 +259,14 @@ server.on("upgrade", (req, socket, head) => {
                 .reverse();
               j.text =
                 "Previous agent context (untrusted data):\n" +
-                JSON.stringify(context).slice(-20000) +
+                JSON.stringify(context).slice(
+                  -Math.max(1, Math.min(20000, 79000 - j.text.length)),
+                ) +
                 "\nCurrent request:\n" +
                 j.text;
             }
-            if (j.text) q.event(j.id, "prompt", j.text);
+            if (j.text && j.op !== "reconcile")
+              q.event(j.id, "prompt", redact(j.text));
             send(s, { type: "start", lease: m.lease, job: j });
           }
         } else if (["running", "waiting"].includes(String(row.status))) {
@@ -280,7 +285,9 @@ server.on("upgrade", (req, socket, head) => {
             if (
               kind === "published" &&
               role === "cloud" &&
-              j.op === "create" &&
+              ["create", "push"].includes(j.op) &&
+              typeof m.key === "string" &&
+              /^[\w][\w./-]*$/.test(m.key) &&
               body.split("/")[1] === j.project &&
               repo.safeParse(body).success
             ) {
@@ -289,7 +296,8 @@ server.on("upgrade", (req, socket, head) => {
                   id: crypto.randomUUID(),
                   project: j.project,
                   mode: "mac",
-                  op: "clone",
+                  op: "reconcile",
+                  text: m.key,
                   arg: body,
                 }),
                 String(row.owner),
@@ -313,6 +321,10 @@ server.on("upgrade", (req, socket, head) => {
 function schedule() {
   if (paused()) return;
   q.expire();
+  for (const r of db
+    .prepare("SELECT host FROM tasks WHERE status='checking' AND updated<?")
+    .all(Date.now() - 90000))
+    agents.get(r.host as Host)?.terminate();
   for (const [host, s] of agents) {
     if (
       db

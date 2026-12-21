@@ -1,0 +1,35 @@
+services:
+  hub:
+    image: devpilot:local
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile
+    network_mode: host
+    command: ["node", "services/hub.ts"]
+    env_file: hub.env.local
+    volumes:
+      - state:/home/node/.devpilot
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node","-e","fetch('http://127.0.0.1:8741/health').then(r=>process.exit(r.ok?0:1))"]
+  runner:
+    image: devpilot:local
+    env_file: runner.env.local
+    volumes:
+      - workspace:/home/node
+    restart: unless-stopped
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 256
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,size=512m
+volumes:
+  state:
+  workspace:

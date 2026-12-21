@@ -27,11 +27,10 @@ export const cli = existsSync(
   : "claude";
 export const cleanEnv = () =>
   Object.fromEntries(
-    Object.entries(process.env).filter(
-      ([k]) =>
-        !/^DP_|^APNS_|^GITHUB_TOKEN|^GH_TOKEN|^OPENAI_API_KEY|^ANTHROPIC_|^CLAUDE_CODE_OAUTH_TOKEN/.test(
-          k,
-        ),
+    Object.entries(process.env).filter(([k]) =>
+      /^(PATH|LANG|LC_[A-Z_]+|HOME|USER|LOGNAME|TMPDIR|TERM|SHELL|XDG_CONFIG_HOME|SSH_AUTH_SOCK|DEVELOPER_DIR|CODEX_HOME|CLAUDE_CONFIG_DIR|GIT_CONFIG_GLOBAL|GIT_AUTHOR_NAME|GIT_AUTHOR_EMAIL|GIT_COMMITTER_NAME|GIT_COMMITTER_EMAIL)$/.test(
+        k,
+      ),
     ),
   );
 export async function claudeStatus() {

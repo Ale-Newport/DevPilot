@@ -115,8 +115,43 @@ const apple = new Set([
   "xctest",
   "simulators",
 ]);
+function isFresh(root: string, j: Job) {
+  return (
+    ["create", "clone"].includes(j.op) ||
+    (j.op === "reconcile" &&
+      !lstatSync(join(root, project.parse(j.project)), {
+        throwIfNoEntry: false,
+      }))
+  );
+}
+export async function fastForward(cwd: string, branch: string, remote: string) {
+  const info = await snapshot(cwd);
+  if (!info.head || info.dirty !== false || info.branch !== branch)
+    throw Error("Sync conflict: dirty tree or different branch");
+  await git(cwd, "fetch", "--no-tags", remote, "refs/heads/" + branch);
+  const next = await git(cwd, "rev-parse", "FETCH_HEAD");
+  return applyFetched(cwd, branch, info.head, next);
+}
+export async function applyFetched(
+  cwd: string,
+  branch: string,
+  head: string,
+  next: string,
+) {
+  if (![head, next].every((s) => /^[0-9a-f]{40,64}$/.test(s)))
+    throw Error("Invalid revision");
+  await git(cwd, "merge-base", "--is-ancestor", head, next);
+  if (
+    (await git(cwd, "status", "--porcelain")) ||
+    (await git(cwd, "rev-parse", "HEAD")) !== head ||
+    (await git(cwd, "branch", "--show-current")) !== branch
+  )
+    throw Error("Workspace changed");
+  await git(cwd, "merge", "--ff-only", "--no-edit", next);
+  return next;
+}
 export async function probe(root: string, j: Job) {
-  const fresh = ["create", "clone"].includes(j.op);
+  const fresh = isFresh(root, j);
   const path = directory(root, j.project, fresh);
   if (apple.has(j.op)) {
     if (process.platform !== "darwin") throw Error("Mac required");
@@ -178,11 +213,36 @@ async function consoleRun(cwd: string, run: Run, bin: string, args: string[]) {
   }
 }
 export async function execute(root: string, j: Job, run: Run) {
-  const cwd = directory(root, j.project, ["create", "clone"].includes(j.op));
+  const cwd = directory(root, j.project, isFresh(root, j));
   const { emit, signal } = run;
   const g = (...a: string[]) => git(cwd, ...a);
   const gh = (...a: string[]) => cmd(cwd, "gh", ...a);
   signal.throwIfAborted();
+  if (j.op === "reconcile") {
+    const origin = repo.parse(j.arg);
+    const login = await cmd(root, "gh", "api", "user", "--jq", ".login");
+    if (login.toLowerCase() !== origin.split("/")[0].toLowerCase())
+      throw Error("Manual sync required for external owner");
+    if (!existsSync(cwd)) {
+      await cmd(
+        root,
+        "gh",
+        "repo",
+        "clone",
+        origin,
+        cwd,
+        "--",
+        "--branch",
+        j.text,
+      );
+    } else {
+      if ((await snapshot(cwd)).repo !== origin)
+        throw Error("Sync conflict: different origin");
+      await fastForward(cwd, j.text, "https://github.com/" + origin + ".git");
+    }
+    emit("checkpoint", JSON.stringify(await snapshot(cwd)));
+    return;
+  }
   if (j.op === "clone") {
     await cmd(root, "gh", "repo", "clone", repo.parse(j.arg), cwd);
     emit("result", "Cloned " + j.arg);
@@ -214,7 +274,7 @@ export async function execute(root: string, j: Job, run: Run) {
       ),
     );
     await g("push", "-u", "origin", "main");
-    emit("published", repo.parse((await snapshot(cwd)).repo));
+    emit("published", repo.parse((await snapshot(cwd)).repo), "main");
   }
   if (["prompt", "create", "sessions", "history"].includes(j.op)) {
     try {
@@ -337,13 +397,13 @@ export async function execute(root: string, j: Job, run: Run) {
     case "push": {
       const branch = await g("branch", "--show-current");
       await g("push", url, "HEAD:refs/heads/" + branch);
-      emit("published", origin);
+      emit("published", origin, branch);
       return;
     }
     case "pull": {
       if (await g("status", "--porcelain")) throw Error("Local changes");
       return result(
-        await g("pull", "--ff-only", url, await g("branch", "--show-current")),
+        await fastForward(cwd, await g("branch", "--show-current"), url),
       );
     }
     case "pr":
