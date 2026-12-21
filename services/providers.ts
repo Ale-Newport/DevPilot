@@ -175,6 +175,7 @@ async function codex(j: Job, cwd: string, run: Run) {
       return;
     }
     if (j.op === "history") {
+      emit("external", j.native!);
       for (const t of (await read(j.native!, true)).turns)
         for (const i of t.items)
           emit(i.type, i.text || JSON.stringify(i.content ?? i));
@@ -318,6 +319,7 @@ async function claude(j: Job, cwd: string, run: Run) {
     if (!sessions.some((x) => x.sessionId === j.native))
       throw Error("Unknown session");
     if (j.op === "history") {
+      emit("external", j.native!);
       for (const m of await getSessionMessages(j.native, { dir: cwd }))
         emit(m.type, JSON.stringify(m.message));
       return;

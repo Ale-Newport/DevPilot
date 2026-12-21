@@ -1,0 +1,53 @@
+name: DevPilot
+options:
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    CODE_SIGN_STYLE: Automatic
+    PILOT_ID: org.devpilot.personal
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  DevPilot:
+    type: application
+    platform: iOS
+    sources: [DevPilot]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PILOT_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Autoriza el acceso a proyectos y acciones de desarrollo.
+        INFOPLIST_KEY_NSCameraUsageDescription: Lee el código de vinculación de DevPilot.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Release.entitlements
+  DevPilotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(PILOT_ID).tests
+    dependencies:
+      - target: DevPilot
+  DevPilotUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(PILOT_ID).uitests
+    dependencies:
+      - target: DevPilot
+schemes:
+  DevPilot:
+    build:
+      targets:
+        DevPilot: all
+    test:
+      targets: [DevPilotTests, DevPilotUITests]
