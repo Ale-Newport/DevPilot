@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"esnext","module":"nodenext","strict":true,"allowImportingTsExtensions":true,"noEmit":true,"skipLibCheck":true,"types":["node"],"erasableSyntaxOnly":true},"include":["services/*.ts","tests/*.ts"]}
