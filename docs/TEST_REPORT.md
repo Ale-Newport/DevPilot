@@ -4,7 +4,7 @@ Corte de código 58b64bb. macOS, Xcode 27.3, simuladores iOS 27.2 y Node 26.13.1
 
 |Comprobación|Resultado|
 |---|---|
-|DP_CONTRACT=1 node --test tests/*.test.ts|7 aprobadas. Contratos del CLI instalado, validación de visibilidad, rutas, ledger, avance rápido, exclusión, reinicio, reserva, revocación y WebSocket con agentes simulados.|
+|DP_CONTRACT=1 node --test tests/*.test.ts|8 aprobadas tras el ajuste de selección explícita del proveedor. Contratos del CLI instalado, validación de visibilidad, rutas, ledger, avance rápido, exclusión, reinicio, reserva, revocación y WebSocket con agentes simulados.|
 |node tests/smoke.ts|ChatGPT autenticado. Nueve modelos, límites, dos turnos reales, deltas, lectura y descubrimiento de la misma sesión en Git temporal.|
 |node tests/live.ts|HTTP local, SQLite, socket del agente real, estado Git, Codex en lectura, respuesta verificada, tokens, límites, checkpoint y sesiones. No intervino un teléfono.|
 |XCTest y XCUITest|4 aprobadas en iPhone Pro. Validación de origen y cursor, navegación con muestra explícita y formulario de alta.|
@@ -41,3 +41,5 @@ Los números corresponden a los criterios originales. Parcial significa evidenci
 |50|Archive e IPA exportados. Pendiente aceptación en App Store Connect.|
 
 Objetivos de medición pendientes en dispositivo físico: primer contenido en caché en menos de un segundo, reconexión en menos de cinco segundos tras recuperar red estable y latencia de render de deltas inferior a 250 ms en red local. Medir percentiles con Instruments y 300 proyectos, 10 000 eventos y un log de varios MB. No se han medido VoiceOver, rotaciones, contraste aumentado, teclado externo, batería ni Split View.
+
+CodeQL completó el análisis inicial con una alerta de llamada dinámica en workspace.ts. Se sustituyó por dos llamadas explícitas y se añadió una prueba para nombres ajenos al contrato. Tras el cambio se repitieron TypeScript, formato, los ocho tests y la ejecución local de Codex con éxito. Consulta el estado del análisis del commit actual en GitHub.

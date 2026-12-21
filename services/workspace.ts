@@ -278,7 +278,9 @@ export async function execute(root: string, j: Job, run: Run) {
   }
   if (["prompt", "create", "sessions", "history"].includes(j.op)) {
     try {
-      await providers[j.provider](j, cwd, run);
+      if (j.provider === "codex") await providers.codex(j, cwd, run);
+      else if (j.provider === "claude") await providers.claude(j, cwd, run);
+      else throw Error("Unsupported provider");
     } finally {
       emit("checkpoint", JSON.stringify(await snapshot(cwd)));
     }

@@ -129,3 +129,7 @@ test("Git integration fast-forwards and refuses dirty or divergent trees", async
   await applyFetched(cwd, "clean", base, next);
   assert.equal(g("rev-parse", "HEAD"), next);
 });
+test("provider dispatch rejects unknown object members", () => {
+  for (const provider of ["constructor", "__proto__", "toString", "other"])
+    assert.throws(() => job.parse({ ...base, op: "prompt", provider }));
+});
