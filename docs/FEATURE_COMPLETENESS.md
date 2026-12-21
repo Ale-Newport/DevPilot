@@ -8,7 +8,7 @@
 |Continuidad|Parcial|Bloqueo, reserva, cola, cuarentena y avance rápido probados localmente. Falta validar dos máquinas, WIP cifrado y conflictos interactivos.|
 |iOS|Parcial|Cinco pestañas, alta, historial, formularios, aprobaciones, archivos de texto, consola limitada, caché y cliente APNs. Sin prueba de vinculación física.|
 |Seguridad y QA|Parcial|CI, Gitleaks, CodeQL y pruebas del informe. Pendientes auditoría, accesibilidad completa y rendimiento.|
-|Distribución|Bloqueada|Binario interno validado. Grupo con un tester creado. Pendientes declaración de cifrado y asignación del grupo.|
+|Distribución|Asignada en TestFlight|App Store Connect muestra la build 0.1.0 (2612212054) en el grupo interno Personal con un tester. Falta comprobar la instalación en el iPhone.|
 
 ## Próximos hitos
 

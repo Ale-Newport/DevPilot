@@ -1,6 +1,6 @@
 # Límites reales
 
-- La configuración instalada requiere el Mac encendido. Sin URL HTTPS privada no se conecta el iPhone. No hay dispositivo físico vinculado, entrega APNs comprobada ni distribución de TestFlight disponible.
+- La configuración instalada requiere el Mac encendido. Sin URL HTTPS privada no se conecta el iPhone. La build está asignada a Personal en TestFlight. Queda por comprobar la instalación, la vinculación y la recepción de notificaciones APNs en el iPhone.
 - La selección automática comprueba presencia y capacidad. Si el Mac está conectado pero no supera la prueba, la tarea espera. No se deriva en ese caso a otro host. La reconexión tras pérdida de proceso requiere revisión manual y el acceso de la máquina no rota solo.
 - Las órdenes ordinarias pendientes caducan en una hora. El inventario omite algunos nombres, enlaces y worktrees externos. No se garantiza que una carpeta homónima de otro host corresponda al mismo repositorio. La copia de Git no incluye cambios sin publicar.
 - No se ha completado la transferencia nativa entre máquinas, el control independiente de subagentes, configuración de MCP, plugins, catálogo de modelos Claude, preguntas múltiples de Claude ni herramientas oficiales de nube. El resumen de transferencia es un extracto. La protección del proveedor no sustituye aislamiento del usuario del sistema.
