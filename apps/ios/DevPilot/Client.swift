@@ -110,6 +110,14 @@ final class NoRedirect: NSObject, URLSessionTaskDelegate {
   var models: [String] { state.hosts.first(where: { $0.online })?.info.codex?.models ?? [] }
   func unlock() async {
     #if DEBUG
+      #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--reset-loopback-test"),
+          credentials?.url.hasPrefix("http://127.0.0.1:") == true
+        {
+          disconnect()
+          return
+        }
+      #endif
       if ProcessInfo.processInfo.arguments.contains("--demo") {
         demo = true
         unlocked = true

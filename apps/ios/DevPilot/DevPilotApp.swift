@@ -126,7 +126,7 @@ struct LinkView: View {
             Text("Conexión manual").font(.headline)
             TextField("https://servidor", text: $url).keyboardType(.URL).accessibilityLabel(
               "Servidor HTTPS")
-            SecureField("Código de un solo uso", text: $code)
+            SecureField("Código de un solo uso", text: $code).textContentType(.oneTimeCode)
             Button {
               busy = true
               Task {

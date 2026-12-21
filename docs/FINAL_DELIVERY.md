@@ -9,3 +9,5 @@ Se verificaron el alta de prueba, el inventario real local, la comunicación con
 El archive Release se firmó y se exportó para TestFlight interno. Apple devolvió que no existía la ficha del identificador org.devpilot.personal. La sesión web requiere autenticación del titular. No hay grupo de testers ni instalación confirmada. Sigue [TestFlight y APNs](TESTFLIGHT_SETUP.md), [inicio rápido](QUICK_START.md) y [activación de proveedores](PROVIDER_INTEGRATIONS.md). Comprueba el dominio de la red privada antes de vincular el iPhone.
 
 La entrega cubre solo parte de los criterios. Consulta el [estado por área](FEATURE_COMPLETENESS.md) y las [limitaciones](KNOWN_LIMITATIONS.md) antes de autorizar un proyecto sensible.
+
+Actualización de validación. La prueba adicional conectó SwiftUI en el simulador a un coordinador temporal, consultó Git en el Mac y verificó la orden completada. La build interna 2612212054 incorpora el ajuste del campo de alta. Sigue pendiente el acceso de Apple para completar la distribución.

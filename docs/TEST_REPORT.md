@@ -43,3 +43,9 @@ Los números corresponden a los criterios originales. Parcial significa evidenci
 Objetivos de medición pendientes en dispositivo físico: primer contenido en caché en menos de un segundo, reconexión en menos de cinco segundos tras recuperar red estable y latencia de render de deltas inferior a 250 ms en red local. Medir percentiles con Instruments y 300 proyectos, 10 000 eventos y un log de varios MB. No se han medido VoiceOver, rotaciones, contraste aumentado, teclado externo, batería ni Split View.
 
 CodeQL completó el análisis inicial con una alerta de llamada dinámica en workspace.ts. Se sustituyó por dos llamadas explícitas y se añadió una prueba para nombres ajenos al contrato. Tras el cambio se repitieron TypeScript, formato, los ocho tests y la ejecución local de Codex con éxito. Consulta el estado del análisis del commit actual en GitHub.
+
+## Integración móvil adicional
+
+Una quinta prueba de iOS, LocalPairing, pasó con `SIMULATOR_ID=<UDID> scripts/test-pairing.sh` en un simulador iPhone sin vinculación personal. Ejecuta un coordinador y Mac Agent temporales, canjea un código de alta desde SwiftUI, abre Fixture, solicita el estado de Git, borra la vinculación local y verifica en SQLite que el host mac completó la orden status. El test omite su ejecución cuando no se proporciona un coordinador temporal. Se corrigió el tipo de contenido del código tras observar la oferta de guardar contraseña y se ajustó el toque de la fila en XCUITest. El ensayo usa loopback en Debug. No cubre QR de cámara, TLS de red privada ni iPhone físico.
+
+La build interna 2612212054 se volvió a archivar, verificar con codesign y exportar tras el ajuste. El último análisis consultado no mostró alertas abiertas de código. Los workflows de los cambios posteriores al corte inicial todavía estaban en curso al redactar este apartado.
